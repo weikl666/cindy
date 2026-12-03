@@ -26,12 +26,12 @@ For a newly authored Skill, validate with this Skill's `scripts/quick_validate.p
 
 Call `list_my_published_skills` to see the signed-in identity's allowed visibility choices and locate any existing publication; follow `next_cursor` if needed. Choose `mode: "create"` only for a new publication.
 
-Decide where to publish first, as for plugins. Use what the user already made clear in the request or context; otherwise ask once, with these exact words and options:
+Decide where to publish first, as for plugins:
 
-- Organization identities: 「发布到公开市场，还是给团队使用？」 — options 「公开市场」 / 「给团队使用」.
-- Personal identities: 「发布到公开市场，还是仅自己使用？」 — options 「公开市场」 / 「仅自己使用」.
+- Organization identities: use what the user already made clear in the request or context; otherwise ask once, with these exact words and options: 「发布到公开市场，还是给团队使用？」 — options 「公开市场」 / 「给团队使用」. Do not ask again when it is clear, and never infer `public` from “upload”.
+- Personal identities: do not ask; publish to the public market (`public`), as personal plugin publishing does. Use `private` only when the user explicitly asks to keep the Skill to themselves.
 
-Do not ask again when it is clear, and never infer `public` from “upload”. Then pass:
+Then pass:
 
 - `visibility`: `public` (public SkillHub publication, subject to review), `shared` (organization identities: the team), or `private` (personal identities: only the owner). Public and private follow the task's permission mode. `shared` opens a confirmation card on this computer where the user chooses who on the team can see the Skill (all members, or chosen departments, members and emails); nothing is uploaded before the user confirms.
 - `audience_hint`: for `shared`, only when the user named who should see it — `departments` (department names), `members` (member names or emails) and `emails` (full emails, including people who have not joined yet), exactly as the user said them, for example `{ "departments": ["研发部"], "members": ["张三"] }`. The host matches them to the directory; names it cannot match are shown on the card for the user to pick. Do not guess identifiers or send owner selectors such as `team_slug`.
