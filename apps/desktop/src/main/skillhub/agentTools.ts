@@ -114,10 +114,7 @@ export function createSkillhubAgentTools(deps: {
 
       const input = request.input;
       if (!path.isAbsolute(input.path) || input.path.includes('\0')) return fail('INVALID_ARGS', 'path must be an absolute local Skill folder.');
-      if (input.mode === 'create' && !input.visibility) {
-        return fail('INVALID_ARGS', 'Ask the user where to publish first (public market or the team; personal identities: public or only themselves), then pass that visibility.');
-      }
-      if (input.mode === 'create' && input.visibility && !host.policy().allowedVisibilities.includes(wireVisibility(input.visibility))) {
+      if (input.mode === 'create' && (!input.visibility || !host.policy().allowedVisibilities.includes(wireVisibility(input.visibility)))) {
         return fail('INVALID_VISIBILITY', 'Choose a visibility supported by the signed-in identity; list_my_published_skills returns the available choices.');
       }
       if (input.mode === 'update' && (input.visibility || input.visible_slugs || input.audience_hint || input.tags)) {

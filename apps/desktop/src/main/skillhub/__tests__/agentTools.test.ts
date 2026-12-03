@@ -159,7 +159,7 @@ describe('SkillHub agent host adapter', () => {
   it('requires the user’s target and asks for no card for public, private or new versions', async () => {
     const f = fixture();
     expect(await f.execute({ action: 'publish', input: { path: skillPath, name: 'release-notes', mode: 'create' } }, f.context))
-      .toMatchObject({ ok: false, errorCode: 'INVALID_ARGS' });
+      .toMatchObject({ ok: false, errorCode: 'INVALID_VISIBILITY' });
     expect(await f.execute(f.request, f.context)).toMatchObject({ ok: true });
     f.getInfo.mockResolvedValue({ success: true, info: f.info });
     await f.execute({ action: 'publish', input: { path: skillPath, name: 'release-notes', mode: 'update' } }, f.context);
