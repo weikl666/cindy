@@ -21973,7 +21973,8 @@
       "notFound": "Ce skill n'existe plus. Revenez à la liste et actualisez-la",
       "managementApiUnavailable": "L'API de gestion du Hub n'est pas prête. Veuillez réessayer plus tard",
       "invalidVisibility": "Cette organisation ne prend pas en charge cette visibilité. Choisissez Public",
-      "default": "Échec de l'opération. Veuillez réessayer plus tard"
+      "default": "Échec de l'opération. Veuillez réessayer plus tard",
+      "audienceUnsupported": "Les membres et e-mails ne peuvent pas encore être choisis. Choisissez uniquement des services."
     },
     "installPicker": {
       "title": "Choisir l'emplacement d'installation",
@@ -22203,6 +22204,10 @@
       "REQUEST_REJECTED": {
         "title": "Demande de publication refusée",
         "message": "Vérifiez les détails de publication et publiez de nouveau. Si l'échec persiste, contactez l'assistance."
+      },
+      "AUDIENCE_UNSUPPORTED": {
+        "title": "Membres et e-mails pas encore disponibles",
+        "message": "Le service Skills ne peut pas encore limiter la visibilité à des membres ou e-mails. Choisissez uniquement des services ou publiez plus tard."
       }
     },
     "scanResult": {
@@ -22338,6 +22343,15 @@
       "cleanupIncomplete": "Le nettoyage de la désinstallation de « {{name}} » n'est pas terminé. Réessayez maintenant ou rouvrez Skills plus tard pour le poursuivre. La réinstallation est suspendue jusqu'à la fin du nettoyage.",
       "retryCleanup": "Relancer le nettoyage",
       "cleanupComplete": "Nettoyage terminé"
+    },
+    "publishConfirm": {
+      "title": "Publier {{name}}",
+      "description": "Choisissez qui peut voir cette Skill. L’envoi commence après votre confirmation.",
+      "org": "Organisation",
+      "chooseVisibility": "Choisissez une visibilité pour publier",
+      "publicReviewNote": "Les Skills publiques apparaissent sur la place de marché publique après examen par Cindy.",
+      "confirm": "Publier",
+      "cancel": "Annuler"
     }
   },
   "makerExperimental": {

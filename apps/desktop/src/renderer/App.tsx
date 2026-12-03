@@ -55,6 +55,7 @@ const PluginUiHost = lazy(() => import('@/cindy-brain/PluginUiHost').then(module
 import { PluginUiProvider } from '@/cindy-brain/PluginUiContributions';
 import { SetupMigrationHost } from '@/features/setup-migration/SetupMigrationHost';
 import { PluginPublisherConfirmHost } from '@/features/plugin/PluginPublisherConfirmHost';
+import { SkillPublishConfirmHost } from '@/features/skillhub/SkillPublishConfirmHost';
 import { GithubSetupRequestHost } from '@/features/cc-agent/GithubSetupRequestHost';
 import { makerChatStore } from '@/lib/makerChatStore';
 import { schedulePreviewLightboxPreload } from '@/components/chat/lazyPreviewLightboxes';
@@ -567,6 +568,7 @@ export function App() {
                               {/* 迁移助理与开始引导:只挂主窗(应答界面偏好读取、首次登录后按需显示引导、迁移弹窗)。 */}
                               {!isSecondaryWindow() && !isSidebarWindow() && <SetupMigrationHost />}
                               <PluginPublisherConfirmHost />
+                              <SkillPublishConfirmHost />
                               <GithubSetupRequestHost />
                               <OwnerScopedRouter />
                             </EnvCheckGuard>

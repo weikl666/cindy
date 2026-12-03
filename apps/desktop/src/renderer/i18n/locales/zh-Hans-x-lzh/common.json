@@ -21662,7 +21662,8 @@
       "notFound": "此 Skill 已不存，请归录中刷新",
       "managementApiUnavailable": "Hub 管理界面尚未就绪，请稍后再试",
       "invalidVisibility": "今之组织暂不支此可见之范围，请择公开发布",
-      "default": "操作未成，请稍后再试"
+      "default": "操作未成，请稍后再试",
+      "audienceUnsupported": "今未能以人或邮址定可见之域，请先唯择部"
     },
     "installPicker": {
       "title": "择安装之所",
@@ -21892,6 +21893,10 @@
       "REQUEST_REJECTED": {
         "title": "发布之请见拒",
         "message": "请察发布信息而后重发；若屡败，请联系支持团队"
+      },
+      "AUDIENCE_UNSUPPORTED": {
+        "title": "未能指定人或邮址",
+        "message": "技能之服尚不能以人或邮址定可见之域。请唯择部，或俟后再发布。"
       }
     },
     "scanResult": {
@@ -22025,6 +22030,15 @@
       "cleanupIncomplete": "「{{name}}」之卸后清理未竟。请再试；重启技艺中心后亦可续之。清理未毕之前，不能重装。",
       "retryCleanup": "再清理",
       "cleanupComplete": "清理已毕"
+    },
+    "publishConfirm": {
+      "title": "发布 {{name}}",
+      "description": "择定谁可见此技，确认而后上传。",
+      "org": "组织",
+      "chooseVisibility": "择可见之度，方可发布",
+      "publicReviewNote": "公开者须经 Cindy 审核，既过乃见于公开之市。",
+      "confirm": "发布",
+      "cancel": "罢"
     }
   },
   "makerExperimental": {

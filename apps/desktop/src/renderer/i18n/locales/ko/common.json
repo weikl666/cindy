@@ -21662,7 +21662,8 @@
       "notFound": "이 Skill은 더 이상 존재하지 않습니다. 목록으로 돌아가 새로고침하세요",
       "managementApiUnavailable": "Hub 관리 API가 아직 준비되지 않았습니다. 잠시 후 다시 시도하세요",
       "invalidVisibility": "이 조직에서는 해당 공개 범위를 지원하지 않습니다. 공개를 선택하세요",
-      "default": "작업에 실패했습니다. 잠시 후 다시 시도하세요"
+      "default": "작업에 실패했습니다. 잠시 후 다시 시도하세요",
+      "audienceUnsupported": "아직 구성원과 이메일은 선택할 수 없습니다. 부서만 선택하세요."
     },
     "installPicker": {
       "title": "설치 위치 선택",
@@ -21892,6 +21893,10 @@
       "REQUEST_REJECTED": {
         "title": "게시 요청이 거부됨",
         "message": "게시 정보를 확인한 후 다시 게시하세요. 계속 실패하면 지원팀에 문의하세요."
+      },
+      "AUDIENCE_UNSUPPORTED": {
+        "title": "구성원 및 이메일은 아직 지원되지 않습니다",
+        "message": "Skill 서비스에서 아직 구성원이나 이메일로 공개 범위를 지정할 수 없습니다. 부서만 선택하거나 나중에 게시하세요."
       }
     },
     "scanResult": {
@@ -22025,6 +22030,15 @@
       "cleanupIncomplete": "“{{name}}”의 제거 정리가 완료되지 않았습니다. 다시 시도하거나 나중에 스킬을 다시 열어 계속하세요. 정리가 완료될 때까지 재설치할 수 없습니다.",
       "retryCleanup": "정리 다시 시도",
       "cleanupComplete": "정리 완료"
+    },
+    "publishConfirm": {
+      "title": "{{name}} 게시",
+      "description": "이 Skill을 볼 수 있는 사람을 선택하세요. 확인하면 업로드를 시작합니다.",
+      "org": "조직",
+      "chooseVisibility": "게시하려면 공개 범위를 선택하세요",
+      "publicReviewNote": "공개 Skill은 Cindy 검토를 통과한 후 공개 마켓에 표시됩니다.",
+      "confirm": "게시",
+      "cancel": "취소"
     }
   },
   "makerExperimental": {

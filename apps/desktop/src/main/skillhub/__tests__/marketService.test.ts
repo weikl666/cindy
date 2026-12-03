@@ -308,6 +308,52 @@ describe('SkillhubMarketService', () => {
     ]);
   });
 
+  // Basis: the server reads `audienceMode` + `visibilityDepartmentIds` (+ `expectedUpdatedAt`) on the
+  // /v2 route and ignores `visibleSlugs`, so department choices never reached it before; members and
+  // emails go to /v3, which a server without them does not serve (never widened to everyone).
+  it('sends departments on /v2 and members or emails on /v3, with the read version', async () => {
+    const { fetch, calls } = makeFetch([
+      { visibleDepts: ['d-1'], audienceMode: 'departments', updatedAt: '2026-12-01T00:00:00.000Z', sharedTeams: [] },
+      { slug: 'demo', visibility: 'shared' },
+      { slug: 'demo', visibility: 'shared' },
+      new ServerApiError('HTTP_404', 404, 'Not Found'),
+    ]);
+    const service = new SkillhubMarketService({
+      fetch,
+      assertWriteAllowed: vi.fn(),
+      assertVisibilityAllowed: vi.fn(),
+      updateRegistryCatalogScope: vi.fn(async () => undefined),
+    });
+    const current = await service.getPublishedVisibility('demo');
+    expect(current).toMatchObject({ audience: { type: 'matchAny', departmentIds: ['d-1'] }, updatedAt: '2026-12-01T00:00:00.000Z' });
+    await service.setPublishedVisibility({
+      name: 'demo',
+      visibility: 'shared',
+      audience: { type: 'matchAny', departmentIds: ['d-1', 'd-2'] },
+      expectedUpdatedAt: current.updatedAt,
+    });
+    const members = { type: 'matchAny' as const, departmentIds: ['d-1'], membershipIds: ['m-1'], emails: ['a@example.com'] };
+    await service.setPublishedVisibility({ name: 'demo', visibility: 'shared', audience: members, expectedUpdatedAt: 'v' });
+    expect(calls[2]).toEqual({
+      path: '/api/skills-hub/v3/skills/demo/set-visibility',
+      opts: { method: 'POST', body: { visibility: 'shared', visibilityAudience: members, expectedUpdatedAt: 'v' } },
+    });
+    await expect(service.setPublishedVisibility({ name: 'demo', visibility: 'shared', audience: members, expectedUpdatedAt: 'v' }))
+      .rejects.toMatchObject({ code: 'AUDIENCE_UNSUPPORTED' });
+    expect(calls[1]).toEqual({
+      path: '/api/skills-hub/v2/skills/demo/set-visibility',
+      opts: {
+        method: 'POST',
+        body: {
+          visibility: 'shared',
+          audienceMode: 'departments',
+          visibilityDepartmentIds: ['d-1', 'd-2'],
+          expectedUpdatedAt: '2026-12-01T00:00:00.000Z',
+        },
+      },
+    });
+  });
+
   it('updates installed scope for immediate moves and public-review transitions', async () => {
     const updateRegistryCatalogScope = vi.fn(async () => undefined);
     const { fetch } = makeFetch([

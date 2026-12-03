@@ -28,6 +28,7 @@ import { getAppCapabilities } from '../appCapabilities.js';
 import { currentSkillhubIdentityPolicy } from './identityPolicy';
 
 import { createLogger } from '../logger';
+import { skillAudienceRequest, type SkillAudience } from '../../shared/skillhubAudience';
 
 const log = createLogger('skillhub:publishService');
 export const PACK_TIMEOUT_MS = 45_000;
@@ -44,6 +45,11 @@ export interface PublishParams {
   description?: string;
   visibility?: 'PUBLIC' | 'DEPARTMENT_SCOPED' | 'PRIVATE';
   visibleSlugs?: string[];
+  /**
+   * Organization Skills shared with the team: all members, or chosen departments, members and
+   * emails. Sent only on a first publication with shared visibility.
+   */
+  audience?: SkillAudience;
   /** 发布者为部门时的部门归属(od- 开头,Hub 端自动转部门团队) */
   deptTeamSlug?: string;
   /** 发布者为普通团队时的团队归属 slug */
@@ -527,6 +533,8 @@ export class SkillPublishService {
           return { success: false, errorCode: 'CANCELLED' };
         }
 
+        // Route version of the audience sent with this commit; a server without it answers 404.
+        let commitVersion: 'v2' | 'v3' | null = null;
         try {
           const commitBody: Record<string, unknown> = {
             ossKey: state.initCache.ossKey,
@@ -548,14 +556,24 @@ export class SkillPublishService {
             if (params.deptTeamSlug) commitBody.deptTeamSlug = params.deptTeamSlug;
             if (params.teamSlug) commitBody.teamSlug = params.teamSlug;
             if (params.visibleSlugs !== undefined) commitBody.visibleSlugs = params.visibleSlugs;
+            if (params.audience && commitBody.visibility === 'shared') {
+              const audience = skillAudienceRequest(params.audience);
+              Object.assign(commitBody, audience.body);
+              commitVersion = audience.version;
+            }
           }
+          // A server that cannot apply the audience must not accept (and drop) it: it only serves
+          // the versioned path that carries this audience once it understands it.
+          const commitPath = commitVersion
+            ? `/api/skills-hub/${commitVersion}/skills/publish/commit`
+            : '/api/skills-hub/skills/publish/commit';
 
           log.debug(
             `[publish:commit] sending | slug=${params.name} version=${state.initCache.nextVersion} ` +
               `firstPublish=${params.isFirstPublish}`,
           );
 
-          await skillhubApiFetch('/api/skills-hub/skills/publish/commit', {
+          await skillhubApiFetch(commitPath, {
             method: 'POST',
             body: commitBody,
           });
@@ -603,7 +621,10 @@ export class SkillPublishService {
               continue;
             }
           }
-          const code = serverErrorToCode(err);
+          // Members or emails need a server that stores them; an older one does not serve the route.
+          const code = commitVersion === 'v3' && err instanceof ServerApiError && err.statusCode === 404
+            ? 'AUDIENCE_UNSUPPORTED' as const
+            : serverErrorToCode(err);
           const message = publicServerErrorMessage(err, code);
           emitProgress(
             {

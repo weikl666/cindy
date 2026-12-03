@@ -21662,7 +21662,8 @@
       "notFound": "这个 Skill 已不存在，请返回列表刷新",
       "managementApiUnavailable": "Hub 管理接口暂未就绪，请稍后再试",
       "invalidVisibility": "当前组织暂不支持该可见范围，请选择公开发布",
-      "default": "操作失败，请稍后重试"
+      "default": "操作失败，请稍后重试",
+      "audienceUnsupported": "暂不支持按成员或邮箱设置可见范围，请先只选部门"
     },
     "installPicker": {
       "title": "选择安装位置",
@@ -21892,6 +21893,10 @@
       "REQUEST_REJECTED": {
         "title": "发布请求被拒绝",
         "message": "请检查发布信息后重新发布；持续失败时请联系支持"
+      },
+      "AUDIENCE_UNSUPPORTED": {
+        "title": "暂不支持指定成员或邮箱",
+        "message": "技能服务还不能按成员或邮箱设置可见范围。请改成只选部门，或稍后再发布。"
       }
     },
     "scanResult": {
@@ -22025,6 +22030,15 @@
       "cleanupIncomplete": "「{{name}}」的卸载清理尚未完成。请重试；重开技能中心后也可继续。清理完成前无法重新安装。",
       "retryCleanup": "重试清理",
       "cleanupComplete": "清理完成"
+    },
+    "publishConfirm": {
+      "title": "发布 {{name}}",
+      "description": "选好谁可以看到这个技能，确认后开始上传。",
+      "org": "组织",
+      "chooseVisibility": "选择可见性后才能发布",
+      "publicReviewNote": "公开需要通过 Cindy 审核，通过后才会出现在公开市场。",
+      "confirm": "发布",
+      "cancel": "取消"
     }
   },
   "makerExperimental": {

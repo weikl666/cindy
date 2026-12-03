@@ -21756,7 +21756,8 @@
       "notFound": "Dieser Skill existiert nicht mehr. Gehe zurück zur Liste und aktualisiere sie",
       "managementApiUnavailable": "Die Hub-Verwaltungs-API ist noch nicht bereit. Bitte versuche es später erneut",
       "invalidVisibility": "Diese Organisation unterstützt diese Sichtbarkeit nicht. Wähle „Öffentlich“",
-      "default": "Aktion fehlgeschlagen. Bitte versuche es später erneut"
+      "default": "Aktion fehlgeschlagen. Bitte versuche es später erneut",
+      "audienceUnsupported": "Mitglieder und E-Mails können noch nicht gewählt werden. Wähle nur Abteilungen."
     },
     "installPicker": {
       "title": "Installationsort wählen",
@@ -21986,6 +21987,10 @@
       "REQUEST_REJECTED": {
         "title": "Veröffentlichungsanfrage abgelehnt",
         "message": "Prüfe die Veröffentlichungsdetails und veröffentliche erneut. Wende dich an den Support, wenn es weiterhin fehlschlägt."
+      },
+      "AUDIENCE_UNSUPPORTED": {
+        "title": "Mitglieder und E-Mails noch nicht verfügbar",
+        "message": "Der Skill-Dienst kann die Sichtbarkeit noch nicht auf Mitglieder oder E-Mails beschränken. Wähle nur Abteilungen oder veröffentliche später."
       }
     },
     "scanResult": {
@@ -22119,6 +22124,15 @@
       "cleanupIncomplete": "Die Bereinigung nach der Deinstallation von „{{name}}“ ist noch nicht abgeschlossen. Versuche es jetzt erneut oder öffne Skills später erneut, um fortzufahren. Die Neuinstallation ist pausiert, bis die Bereinigung abgeschlossen ist.",
       "retryCleanup": "Bereinigung wiederholen",
       "cleanupComplete": "Bereinigung abgeschlossen"
+    },
+    "publishConfirm": {
+      "title": "{{name}} veröffentlichen",
+      "description": "Wähle, wer diesen Skill sehen kann. Der Upload beginnt nach deiner Bestätigung.",
+      "org": "Organisation",
+      "chooseVisibility": "Wähle eine Sichtbarkeit, um zu veröffentlichen",
+      "publicReviewNote": "Öffentliche Skills erscheinen nach der Prüfung durch Cindy im öffentlichen Marktplatz.",
+      "confirm": "Veröffentlichen",
+      "cancel": "Abbrechen"
     }
   },
   "makerExperimental": {

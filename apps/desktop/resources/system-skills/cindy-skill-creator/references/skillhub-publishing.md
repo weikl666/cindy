@@ -24,13 +24,14 @@ For a newly authored Skill, validate with this Skill's `scripts/quick_validate.p
 
 ## First upload
 
-Call `list_my_published_skills` to see the signed-in identity's allowed visibility choices and locate any existing publication; follow `next_cursor` if needed. Choose `mode: "create"` only for a new publication. Ask for visibility if the user's request does not already specify it:
+Call `list_my_published_skills` to see the signed-in identity's allowed visibility choices and locate any existing publication; follow `next_cursor` if needed. Choose `mode: "create"` only for a new publication.
 
-- `private`: only the personal owner; available to personal identities.
-- `shared`: organization sharing; available to organization identities. Ownership comes from the signed-in identity. Supply audience teams/departments only through `visible_slugs` when the user specifies those targets; do not guess identifiers or send owner selectors such as `team_slug`.
-- `public`: public SkillHub publication, subject to review. Never infer public visibility from “upload”.
+A first upload opens a confirmation card on this computer. The user chooses who can see the Skill there and confirms; nothing is uploaded before that. You do not need to ask about visibility in the conversation first. Pass what the user already said so the card is preselected:
 
-Call `publish_skill` with `path`, `name`, `mode: "create"`, and `visibility`. Include an appropriate `display_name`, `summary` and `tags` when available. Use the existing user request as authorization; do not ask them to reconfirm a complete request.
+- `visibility`: `public` (public SkillHub publication, subject to review), `shared` (organization identities: all members, or chosen departments, members and emails), or `private` (personal identities: only the owner). Omit it when the user did not say; never infer `public` from “upload”.
+- `audience_hint`: for `shared`, only when the user named who should see it — `departments` (department names), `members` (member names or emails) and `emails` (full emails, including people who have not joined yet), exactly as the user said them, for example `{ "departments": ["研发部"], "members": ["张三"] }`. The host matches them to the directory; names it cannot match are shown on the card for the user to pick. Do not guess identifiers or send owner selectors such as `team_slug`.
+
+Call `publish_skill` with `path`, `name`, `mode: "create"`, and the preselection above. Include an appropriate `display_name`, `summary` and `tags` when available. `CANCELLED` means the user closed the card or the account changed: nothing was uploaded, so do not retry unless the user asks again. The result's `visibility` (and `audience` for `shared`) is what the user chose; report that, not your preselection.
 
 ## Update a published Skill
 

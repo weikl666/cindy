@@ -21751,7 +21751,8 @@
       "notFound": "Skill ini sudah tidak ada. Kembali ke daftar dan muat ulang",
       "managementApiUnavailable": "API pengelolaan Hub belum siap. Coba lagi nanti",
       "invalidVisibility": "Organisasi ini belum mendukung cakupan visibilitas tersebut. Pilih publikasi publik",
-      "default": "Tindakan tidak dapat diselesaikan. Coba lagi nanti."
+      "default": "Tindakan tidak dapat diselesaikan. Coba lagi nanti.",
+      "audienceUnsupported": "Anggota dan email belum bisa dipilih. Pilih departemen saja."
     },
     "installPicker": {
       "title": "Pilih lokasi pemasangan",
@@ -21981,6 +21982,10 @@
       "REQUEST_REJECTED": {
         "title": "Permintaan publikasi ditolak",
         "message": "Periksa info publikasi lalu publikasikan lagi; jika terus gagal, hubungi dukungan."
+      },
+      "AUDIENCE_UNSUPPORTED": {
+        "title": "Anggota dan email belum tersedia",
+        "message": "Layanan Skill belum bisa membatasi visibilitas ke anggota atau email. Pilih departemen saja, atau terbitkan nanti."
       }
     },
     "scanResult": {
@@ -22114,6 +22119,15 @@
       "cleanupIncomplete": "Pembersihan pencopotan “{{name}}” belum selesai. Coba lagi, atau buka lagi Pusat Skill nanti untuk melanjutkan. Pemasangan ulang tertahan sampai pembersihan selesai.",
       "retryCleanup": "Coba bersihkan lagi",
       "cleanupComplete": "Pembersihan selesai"
+    },
+    "publishConfirm": {
+      "title": "Terbitkan {{name}}",
+      "description": "Pilih siapa yang dapat melihat Skill ini. Pengunggahan dimulai setelah Anda mengonfirmasi.",
+      "org": "Organisasi",
+      "chooseVisibility": "Pilih visibilitas untuk menerbitkan",
+      "publicReviewNote": "Skill publik muncul di pasar publik setelah ditinjau Cindy.",
+      "confirm": "Terbitkan",
+      "cancel": "Batal"
     }
   },
   "makerExperimental": {

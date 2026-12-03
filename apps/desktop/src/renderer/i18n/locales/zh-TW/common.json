@@ -21662,7 +21662,8 @@
       "notFound": "這個 Skill 已不存在，請返回列表重新整理",
       "managementApiUnavailable": "Hub 管理 API 暫未就緒，請稍後再試",
       "invalidVisibility": "目前組織暫不支援此可見範圍，請選擇公開發布",
-      "default": "操作失敗，請稍後重試"
+      "default": "操作失敗，請稍後重試",
+      "audienceUnsupported": "暫不支援按成員或電子郵件設定可見範圍，請先只選部門"
     },
     "installPicker": {
       "title": "選擇安裝位置",
@@ -21892,6 +21893,10 @@
       "REQUEST_REJECTED": {
         "title": "發布請求遭拒",
         "message": "請檢查發布資訊後重新發布；若持續失敗，請聯絡支援團隊"
+      },
+      "AUDIENCE_UNSUPPORTED": {
+        "title": "暫不支援指定成員或電子郵件",
+        "message": "技能服務還不能按成員或電子郵件設定可見範圍。請改成只選部門，或稍後再發布。"
       }
     },
     "scanResult": {
@@ -22025,6 +22030,15 @@
       "cleanupIncomplete": "「{{name}}」的解除安裝清理尚未完成。請重試；重新開啟技能中心後也可繼續。清理完成前無法重新安裝。",
       "retryCleanup": "重試清理",
       "cleanupComplete": "清理完成"
+    },
+    "publishConfirm": {
+      "title": "發布 {{name}}",
+      "description": "選好誰可以看到這個技能，確認後開始上傳。",
+      "org": "組織",
+      "chooseVisibility": "選擇可見性後才能發布",
+      "publicReviewNote": "公開需要通過 Cindy 審核，通過後才會出現在公開市場。",
+      "confirm": "發布",
+      "cancel": "取消"
     }
   },
   "makerExperimental": {

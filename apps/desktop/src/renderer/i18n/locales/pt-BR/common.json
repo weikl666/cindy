@@ -21973,7 +21973,8 @@
       "notFound": "Esta Skill não existe mais. Volte à lista e atualize",
       "managementApiUnavailable": "A API de gerenciamento do Hub não está pronta. Tente novamente mais tarde",
       "invalidVisibility": "Esta organização não oferece suporte a essa visibilidade. Escolha Público",
-      "default": "Falha na operação. Tente novamente mais tarde"
+      "default": "Falha na operação. Tente novamente mais tarde",
+      "audienceUnsupported": "Ainda não é possível escolher membros ou e-mails. Escolha apenas departamentos."
     },
     "installPicker": {
       "title": "Escolher local de instalação",
@@ -22203,6 +22204,10 @@
       "REQUEST_REJECTED": {
         "title": "Solicitação de publicação rejeitada",
         "message": "Verifique os detalhes da publicação e publique novamente. Se a falha persistir, entre em contato com o suporte."
+      },
+      "AUDIENCE_UNSUPPORTED": {
+        "title": "Membros e e-mails ainda indisponíveis",
+        "message": "O serviço de Skills ainda não consegue limitar a visibilidade a membros ou e-mails. Escolha apenas departamentos ou publique mais tarde."
       }
     },
     "scanResult": {
@@ -22338,6 +22343,15 @@
       "cleanupIncomplete": "A limpeza da desinstalação de “{{name}}” não foi concluída. Tente novamente agora ou reabra Skills mais tarde para continuar. A reinstalação está pausada até a limpeza ser concluída.",
       "retryCleanup": "Tentar limpeza novamente",
       "cleanupComplete": "Limpeza concluída"
+    },
+    "publishConfirm": {
+      "title": "Publicar {{name}}",
+      "description": "Escolha quem pode ver esta Skill. O envio começa depois que você confirmar.",
+      "org": "Organização",
+      "chooseVisibility": "Escolha uma visibilidade para publicar",
+      "publicReviewNote": "Skills públicas aparecem no marketplace público após a revisão da Cindy.",
+      "confirm": "Publicar",
+      "cancel": "Cancelar"
     }
   },
   "makerExperimental": {

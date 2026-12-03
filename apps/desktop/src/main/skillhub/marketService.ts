@@ -5,6 +5,7 @@ import { buildSkillhubSyncResponse, type SkillhubBatchDetailResponse, type Skill
 import { assertSkillhubVisibilityAllowed, assertSkillhubWriteAllowed } from './identityPolicy';
 import { registryService } from './registry';
 import { createLogger } from '../logger';
+import { skillAudienceFromServer, skillAudienceRequest, type SkillAudience } from '../../shared/skillhubAudience';
 import { skillhubCatalogKey, withSkillhubCatalogScope, type SkillhubCatalogScope } from '../../shared/skillhubCatalog';
 
 const SKILLHUB_SYNC_BATCH_SIZE = 100;
@@ -82,6 +83,12 @@ export interface SetPublishedVisibilityParams {
   previousCatalogScope?: SkillhubCatalogScope;
   teamSlug?: string;
   visibleSlugs?: string[];
+  /**
+   * Shared visibility only: all members, or chosen departments, members and emails. Requires the Skill's
+   * `expectedUpdatedAt` from {@link SkillhubMarketService.getPublishedVisibility}.
+   */
+  audience?: SkillAudience;
+  expectedUpdatedAt?: string;
 }
 
 export interface SkillVisibilityUpdateResult {
@@ -251,20 +258,35 @@ export class SkillhubMarketService {
     return { success: true as const, result };
   }
 
-  async setPublishedVisibility({ name, visibility, previousCatalogScope, teamSlug, visibleSlugs }: SetPublishedVisibilityParams) {
+  async setPublishedVisibility({
+    name, visibility, previousCatalogScope, teamSlug, visibleSlugs, audience, expectedUpdatedAt,
+  }: SetPublishedVisibilityParams) {
     await this.assertWriteAllowed();
     await this.assertVisibilityAllowed(visibility);
+    const request = visibility === 'shared' && audience !== undefined && expectedUpdatedAt !== undefined
+      ? skillAudienceRequest(audience) : null;
+    // The versioned path is only served by servers that apply the audience it carries.
+    const path = request
+      ? `/api/skills-hub/${request.version}/skills/${encodeURIComponent(name)}/set-visibility`
+      : `/api/skills-hub/skills/${encodeURIComponent(name)}/set-visibility`;
     const result = await this.fetch<SkillVisibilityUpdateResult>(
-      `/api/skills-hub/skills/${encodeURIComponent(name)}/set-visibility`,
+      path,
       {
         method: 'POST',
         body: {
           visibility,
           ...(teamSlug ? { teamSlug } : {}),
           ...(visibleSlugs !== undefined ? { visibleSlugs } : {}),
+          ...(request ? { ...request.body, expectedUpdatedAt } : {}),
         },
       },
-    );
+    ).catch((error: unknown) => {
+      // Members or emails need a server that stores them; an older one does not serve the route.
+      if (request?.version === 'v3' && error instanceof ServerApiError && error.statusCode === 404) {
+        throw new ServerApiError('AUDIENCE_UNSUPPORTED', 404, 'Member and email audiences are not available yet');
+      }
+      throw error;
+    });
     // A public-review request has already moved the user's management view to
     // the native record even while the old catalog visibility remains active.
     const targetVisibility = result.requestedVisibility ?? result.visibility;
@@ -279,11 +301,18 @@ export class SkillhubMarketService {
     const result = await this.fetch<{
       sharedTeams?: Array<{ id: number; slug: string; name: string }>;
       visibleDepts?: string[];
+      audienceMode?: 'all' | 'departments';
+      visibilityAudience?: unknown;
+      updatedAt?: string;
     }>(`/api/skills-hub/skills/${encodeURIComponent(name)}/visibility`);
+    const audience = skillAudienceFromServer(result);
     return {
       success: true as const,
       sharedTeams: result.sharedTeams ?? [],
       visibleDepts: result.visibleDepts ?? [],
+      // Servers without audiences omit these; the editor then keeps the audience as is.
+      ...(audience ? { audience } : {}),
+      ...(typeof result.updatedAt === 'string' ? { updatedAt: result.updatedAt } : {}),
     };
   }
 

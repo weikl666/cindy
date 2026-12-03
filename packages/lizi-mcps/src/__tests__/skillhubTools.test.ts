@@ -64,12 +64,14 @@ describe('SkillHub helper tools', () => {
   });
 
   it.each([
-    { ...publication, visibility: undefined },
     { ...publication, name: '../other' },
     { ...publication, mode: 'update' },
     { ...publication, mode: 'update', visibility: undefined, tags: ['tag'] },
     { ...publication, team_slug: 'some-team' },
     { ...publication, visibility: 'shared', team_slug: 'some-team' },
+    { ...publication, visibility: 'public', audience_hint: { departments: ['研发部'] } },
+    { ...publication, mode: 'update', visibility: undefined, audience_hint: { members: ['张三'] } },
+    { ...publication, visibility: 'shared', audience_hint: { roles: ['admin'] } },
   ])('rejects invalid publication arguments before calling the host: %j', async (input) => {
     const { registry, execute } = fixture();
     expect((await registry.call('publish_skill', input)).isError).toBe(true);
@@ -88,6 +90,16 @@ describe('SkillHub helper tools', () => {
     const input = { ...publication, visibility: 'shared', visible_slugs: ['engineering'] };
     expect((await registry.call('publish_skill', input)).isError).toBeUndefined();
     expect(execute).toHaveBeenCalledWith({ action: 'publish', input }, context);
+  });
+  // The confirmation card asks for visibility, so a first publication no longer needs the Agent to
+  // choose; names as the user said them (not slugs) reach the host to preselect.
+  it('forwards a first publication without visibility and audience names to the confirmation card', async () => {
+    const { registry, execute, context } = fixture();
+    const unchosen = { ...publication, visibility: undefined };
+    expect((await registry.call('publish_skill', unchosen)).isError).toBeUndefined();
+    const named = { ...publication, visibility: 'shared', audience_hint: { departments: ['研发部'], members: ['张三'], emails: ['a@example.com'] } };
+    expect((await registry.call('publish_skill', named)).isError).toBeUndefined();
+    expect(execute).toHaveBeenLastCalledWith({ action: 'publish', input: named }, context);
   });
   it('forwards update, pagination and exact-version status requests without publication defaults', async () => {
     const { registry, context, execute } = fixture();

@@ -1,3 +1,5 @@
+import type { SkillAudience } from '../../../../shared/skillhubAudience';
+
 export type PublishVisibility = 'PUBLIC' | 'DEPARTMENT_SCOPED' | 'PRIVATE';
 
 /** 发布者(归属):个人 = 仅自己可管理;团队 = 团队成员可共同管理 */
@@ -113,6 +115,7 @@ export function buildSkillhubPublishParams({
   isFirstPublish,
   ownerType,
   categories = [],
+  audience,
 }: {
   form: PublishFormValues;
   publishAbsolutePath: string;
@@ -121,6 +124,8 @@ export function buildSkillhubPublishParams({
   /** New SkillHub fixes ownership from the authenticated membership. */
   ownerType?: 'personal' | 'organization' | null;
   categories?: PublishCategoryOption[];
+  /** Organization Skills shared with the team: all members or the chosen departments. */
+  audience?: SkillAudience;
 }): SkillhubPublishParams {
   const availableSlugs = new Set(categories.map((category) => category.slug));
   const categorySlugs = [...new Set(form.categorySlugs.map((slug) => slug.trim()).filter(Boolean))]
@@ -145,6 +150,9 @@ export function buildSkillhubPublishParams({
       visibleSlugs: ownerType === undefined && form.visibility === 'DEPARTMENT_SCOPED'
         ? [...form.visibleDeptIds, ...form.sharedTeamSlugs]
         : [],
+      ...(ownerType === 'organization' && form.visibility === 'DEPARTMENT_SCOPED' && audience
+        ? { audience }
+        : {}),
       ...(teamPublisher
         ? isDeptSlug(teamPublisher)
           ? { deptTeamSlug: teamPublisher }
