@@ -438,9 +438,8 @@ export function registerSkillhubIpc(options: RegisterSkillhubIpcOptions): void {
         ownerStamp: getActiveDataOwnerPushStamp(),
         facts: { name, displayName, orgName: organization ? user?.orgName ?? null : null },
         allowed,
-        initialVisibility: initialVisibility && allowed.includes(initialVisibility)
-          ? initialVisibility
-          : (chosen || matched.unresolved.length > 0) && allowed.includes('shared') ? 'shared' : null,
+        // The target the user gave in the conversation; null only when the Agent did not ask.
+        initialVisibility: initialVisibility && allowed.includes(initialVisibility) ? initialVisibility : null,
         initialAudience,
         members: matched.members,
         unresolved: matched.unresolved,

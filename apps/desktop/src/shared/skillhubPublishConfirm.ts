@@ -25,7 +25,10 @@ export interface SkillPublishConfirmRequest {
   };
   /** Choices the signed-in identity allows, in display order. */
   allowed: SkillPublishVisibilityChoice[];
-  /** The Agent's choice; null when it did not choose. */
+  /**
+   * Where the user said to publish (asked in the conversation, as for plugins): the card only
+   * confirms it. Null when the Agent did not ask; the card then lets the user choose.
+   */
   initialVisibility: SkillPublishVisibilityChoice | null;
   /** Preselected audience for `shared`: departments, members and emails the user named. */
   initialAudience: SkillAudience;

@@ -1,8 +1,9 @@
 /**
- * Confirmation card for a Skill's first publication from a conversation: the user chooses who can
- * see the Skill (public, or the organization — all members, or chosen departments, members and
- * emails; personal identities choose public or private) before anything is uploaded. The Agent's choice only
- * preselects. Same pattern as the organization plugin publish confirmation.
+ * Confirmation card for a Skill's first publication from a conversation, laid out like the
+ * organization plugin publish confirmation: the facts, then — for the team — who can see it (all
+ * members, or chosen departments, members and emails). Where to publish is asked in the
+ * conversation first, as for plugins; only when the Agent did not ask does the card offer the
+ * choice, so the Agent never decides it.
  */
 import * as Dialog from '@radix-ui/react-dialog';
 import { Globe, Lock, Users } from 'lucide-react';
@@ -82,6 +83,7 @@ function SkillPublishConfirmDialog({
   const { t } = useTranslation();
   const { facts, allowed, unresolved } = request;
   const [visibility, setVisibility] = useState<SkillPublishVisibilityChoice | null>(request.initialVisibility);
+  const choosesTarget = request.initialVisibility === null;
   // Names the user gave that matched nothing keep 「指定部门和成员」 open, so they read next to the picker.
   const [draft, setDraft] = useState<AudienceDraft>(() => {
     const initial = draftOfSkillAudience(request.initialAudience, request.members);
@@ -116,6 +118,7 @@ function SkillPublishConfirmDialog({
     ...(facts.orgName ? [[t(`${copy}.org`), facts.orgName] as const] : []),
     [t(`${dialogCopy}.skillNameLabel`), facts.name] as const,
     ...(facts.displayName && facts.displayName !== facts.name ? [[t(`${dialogCopy}.displayNameLabel`), facts.displayName] as const] : []),
+    ...(!choosesTarget && visibility ? [[t(`${dialogCopy}.visibilityLabel`), t(`${dialogCopy}.${CARD[visibility].title}`)] as const] : []),
   ];
 
   return (
@@ -128,9 +131,8 @@ function SkillPublishConfirmDialog({
           <Dialog.Title className="text-18 font-medium text-[var(--confirm-title)]">
             {t(`${copy}.title`, { name: facts.displayName || facts.name })}
           </Dialog.Title>
-          <Dialog.Description className="mt-1 text-13 leading-[1.54] text-[var(--text-secondary)]">
-            {t(`${copy}.description`)}
-          </Dialog.Description>
+          {/* As on the plugin confirmation, the facts sit right under the title; the sentence stays for screen readers. */}
+          <Dialog.Description className="sr-only">{t(`${copy}.description`)}</Dialog.Description>
           <div className="my-4 min-h-0 space-y-4 overflow-y-auto">
             <dl className="space-y-2 text-13 text-[var(--text-secondary)]">
               {factRows.map(([label, value]) => (
@@ -140,7 +142,7 @@ function SkillPublishConfirmDialog({
                 </div>
               ))}
             </dl>
-            <fieldset className="min-w-0 space-y-2">
+            {choosesTarget ? <fieldset className="min-w-0 space-y-2">
               <legend className="mb-2 text-13 text-[var(--text-secondary)]">{t(`${dialogCopy}.visibilityLabel`)}</legend>
               <div className="grid grid-cols-2 gap-2">
                 {allowed.map((choice) => (
@@ -158,10 +160,10 @@ function SkillPublishConfirmDialog({
               {visibility === null ? (
                 <p role="status" className="text-12 leading-[1.667] text-[var(--text-secondary)]">{t(`${copy}.chooseVisibility`)}</p>
               ) : null}
-              {visibility === 'public' ? (
-                <p className="text-12 leading-[1.667] text-[var(--text-secondary)]">{t(`${copy}.publicReviewNote`)}</p>
-              ) : null}
-            </fieldset>
+            </fieldset> : null}
+            {visibility === 'public' ? (
+              <p className="text-13 leading-[1.54] text-[var(--text-secondary)]">{t(`${copy}.publicReviewNote`)}</p>
+            ) : null}
             {visibility === 'shared' ? (
               <section aria-label={t('settings.ghosts.audience.title')}>
                 <SkillAudienceField draft={draft} onChange={setDraft} unresolved={unresolved} />
