@@ -22348,8 +22348,6 @@
       "title": "Publicar {{name}}",
       "description": "Escolha quem pode ver esta Skill. O envio começa depois de confirmar.",
       "org": "Organização",
-      "chooseVisibility": "Escolha uma visibilidade para publicar",
-      "publicReviewNote": "As Skills públicas aparecem no mercado público após a revisão da Cindy.",
       "confirm": "Publicar",
       "cancel": "Cancelar"
     }

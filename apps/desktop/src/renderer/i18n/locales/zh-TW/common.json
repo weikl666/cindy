@@ -22035,8 +22035,6 @@
       "title": "發布 {{name}}",
       "description": "選好誰可以看到這個技能，確認後開始上傳。",
       "org": "組織",
-      "chooseVisibility": "選擇可見性後才能發布",
-      "publicReviewNote": "公開需要通過 Cindy 審核，通過後才會出現在公開市場。",
       "confirm": "發布",
       "cancel": "取消"
     }

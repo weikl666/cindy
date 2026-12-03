@@ -4202,15 +4202,11 @@ interface ElectronAPI {
     startScanPoll: (params: { slug: string; version: string }) => Promise<{ success: boolean }>;
     stopScanPoll: () => Promise<{ success: boolean }>;
     onPublishProgress: (callback: (event: SkillhubPublishProgressEvent) => void) => () => void;
-    /** Agent first publication: the confirmation card's request (validate before use). */
+    /** Agent publishing a new Skill to the team: the confirmation card's request (validate before use). */
     onPublishConfirm: (callback: (request: unknown) => void) => () => void;
     resolvePublishConfirm: (
       requestId: string,
-      answer: {
-        confirmed: boolean;
-        visibility?: import('../shared/skillhubPublishConfirm').SkillPublishVisibilityChoice;
-        audience?: import('../shared/skillhubAudience').SkillAudience;
-      },
+      answer: { confirmed: boolean; audience?: import('../shared/skillhubAudience').SkillAudience },
     ) => Promise<{ handled: boolean }>;
 
     // ── Market install / uninstall / cancel ──

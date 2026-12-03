@@ -22035,8 +22035,6 @@
       "title": "发布 {{name}}",
       "description": "选好谁可以看到这个技能，确认后开始上传。",
       "org": "组织",
-      "chooseVisibility": "选择可见性后才能发布",
-      "publicReviewNote": "公开需要通过 Cindy 审核，通过后才会出现在公开市场。",
       "confirm": "发布",
       "cancel": "取消"
     }

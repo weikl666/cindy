@@ -1,7 +1,7 @@
 /**
  * Entry: SkillPublishConfirmBridge (what `skillhub:resolve-publish-confirm` calls).
- * Basis: the user, not the Agent or a forged renderer answer, decides a first publication's
- * visibility; a card nobody receives must not hold the Agent.
+ * Basis: the user, not the Agent or a forged renderer answer, decides who on the team sees a new Skill's
+ * publication; a card nobody receives must not hold the Agent.
  * Tier: unit, no I/O.
  */
 import { describe, expect, it } from 'vitest';
@@ -12,8 +12,6 @@ import { SkillPublishConfirmBridge } from '../publishConfirm';
 const base: Omit<SkillPublishConfirmRequest, 'requestId'> = {
   ownerStamp: { dataOwnerId: 'owner-1', ownerGeneration: 1 },
   facts: { name: 'release-notes', displayName: null, orgName: 'Acme' },
-  allowed: ['public', 'shared'],
-  initialVisibility: null,
   initialAudience: { type: 'all' },
   members: [],
   unresolved: [],
@@ -26,26 +24,25 @@ function open(bridge: SkillPublishConfirmBridge) {
 }
 
 describe('SkillPublishConfirmBridge', () => {
-  it('accepts the user’s allowed choice with departments, members and emails, normalized', async () => {
+  it('accepts the user’s departments, members and emails, normalized', async () => {
     const bridge = new SkillPublishConfirmBridge();
     const card = open(bridge);
     expect(bridge.resolve(card.requestId(), {
-      confirmed: true, visibility: 'shared',
+      confirmed: true,
       audience: { type: 'matchAny', departmentIds: ['d-1'], membershipIds: ['m-2', 'm-1'], emails: ['New@Example.com'] },
     })).toBe(true);
     await expect(card.decision).resolves.toEqual({
-      confirmed: true, visibility: 'shared',
+      confirmed: true,
       audience: { type: 'matchAny', departmentIds: ['d-1'], membershipIds: ['m-1', 'm-2'], emails: ['new@example.com'] },
     });
   });
 
   it.each([
-    { confirmed: true, visibility: 'private' },
-    { confirmed: true, visibility: 'shared' },
-    { confirmed: true, visibility: 'shared', audience: { type: 'matchAny' } },
-    { confirmed: true, visibility: 'shared', audience: { type: 'matchAny', roles: ['admin'] } },
-    { confirmed: 'yes', visibility: 'public' },
-  ])('treats an answer outside what was allowed as a refusal: %j', async (answer) => {
+    { confirmed: true },
+    { confirmed: true, audience: { type: 'matchAny' } },
+    { confirmed: true, audience: { type: 'matchAny', roles: ['admin'] } },
+    { confirmed: 'yes', audience: { type: 'all' } },
+  ])('treats an answer without a valid audience as a refusal: %j', async (answer) => {
     const bridge = new SkillPublishConfirmBridge();
     const card = open(bridge);
     bridge.resolve(card.requestId(), answer);
@@ -60,8 +57,8 @@ describe('SkillPublishConfirmBridge', () => {
   it('answers each card once', async () => {
     const bridge = new SkillPublishConfirmBridge();
     const card = open(bridge);
-    expect(bridge.resolve(card.requestId(), { confirmed: true, visibility: 'public' })).toBe(true);
+    expect(bridge.resolve(card.requestId(), { confirmed: true, audience: { type: 'all' } })).toBe(true);
     expect(bridge.resolve(card.requestId(), { confirmed: false })).toBe(false);
-    await expect(card.decision).resolves.toEqual({ confirmed: true, visibility: 'public' });
+    await expect(card.decision).resolves.toEqual({ confirmed: true, audience: { type: 'all' } });
   });
 });

@@ -22035,8 +22035,6 @@
       "title": "发布 {{name}}",
       "description": "择定谁可见此技，确认而后上传。",
       "org": "组织",
-      "chooseVisibility": "择可见之度，方可发布",
-      "publicReviewNote": "公开者须经 Cindy 审核，既过乃见于公开之市。",
       "confirm": "发布",
       "cancel": "罢"
     }

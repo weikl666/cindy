@@ -4445,15 +4445,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
       return () => ipcRenderer.removeListener('skillhub:publish-progress', handler);
     },
 
-    // Agent first publication: the user chooses who can see the Skill on a confirmation card.
+    // Agent publishing a new Skill to the team: the user chooses who can see it on a confirmation card.
     onPublishConfirm: fanOutSkillhubPublishConfirm,
     resolvePublishConfirm: (
       requestId: string,
-      answer: {
-        confirmed: boolean;
-        visibility?: import('../shared/skillhubPublishConfirm').SkillPublishVisibilityChoice;
-        audience?: import('../shared/skillhubAudience').SkillAudience;
-      },
+      answer: { confirmed: boolean; audience?: import('../shared/skillhubAudience').SkillAudience },
     ): Promise<{ handled: boolean }> =>
       ipcRenderer.invoke('skillhub:resolve-publish-confirm', { requestId, ...answer }),
 

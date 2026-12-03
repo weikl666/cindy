@@ -5,6 +5,7 @@ import matter from 'gray-matter';
 import type { LiziMcpSessionContext, SessionPathAuthorization, SessionPathAuthorizationRequest, SkillhubAgentCallback } from '@cindy/mcps';
 import type { SkillhubIdentityPolicy } from '../../shared/skillhubIdentityPolicy';
 import type { SkillPublishConfirmDecision, SkillPublishVisibilityChoice } from '../../shared/skillhubPublishConfirm';
+import type { SkillAudience } from '../../shared/skillhubAudience';
 import type { PublisherAudienceHint } from '../../shared/pluginPublisher';
 import type { SkillhubMarketService } from './marketService';
 import type { SkillPublishService } from './publishService';
@@ -18,13 +19,13 @@ export interface SkillhubAgentServices {
   isManagedPath: (absolutePath: string) => boolean;
   errorCode: (error: unknown) => string;
   /**
-   * First publications wait for the user to choose who can see the Skill on a confirmation card;
-   * the Agent's visibility and the names the user said only preselect.
+   * A new Skill published to the team waits for the user to choose who can see it on a confirmation
+   * card, like organization plugin publishing; the names the user said only preselect. Public and
+   * private publications follow the task's permission mode without a card.
    */
-  confirmFirstPublish: (request: {
+  confirmTeamPublish: (request: {
     name: string;
     displayName: string | null;
-    initialVisibility: SkillPublishVisibilityChoice | null;
     audienceHint?: PublisherAudienceHint;
   }) => Promise<SkillPublishConfirmDecision>;
 }
@@ -113,6 +114,9 @@ export function createSkillhubAgentTools(deps: {
 
       const input = request.input;
       if (!path.isAbsolute(input.path) || input.path.includes('\0')) return fail('INVALID_ARGS', 'path must be an absolute local Skill folder.');
+      if (input.mode === 'create' && !input.visibility) {
+        return fail('INVALID_ARGS', 'Ask the user where to publish first (public market or the team; personal identities: public or only themselves), then pass that visibility.');
+      }
       if (input.mode === 'create' && input.visibility && !host.policy().allowedVisibilities.includes(wireVisibility(input.visibility))) {
         return fail('INVALID_VISIBILITY', 'Choose a visibility supported by the signed-in identity; list_my_published_skills returns the available choices.');
       }
@@ -169,38 +173,39 @@ export function createSkillhubAgentTools(deps: {
       if (input.mode === 'update' && info?.isCreator !== true) return fail('NOT_AUTHOR', 'Original authorship could not be confirmed. Only the original author can publish a new version of this Skill.');
       if (input.mode === 'update' && info?.canManage !== true) return fail('PERMISSION_DENIED', 'This account does not have management access to the published Skill.');
 
-      let chosen: SkillPublishConfirmDecision | undefined;
-      if (input.mode === 'create') {
-        // The user decides who can see a new Skill on the card; the Agent's choice only preselects.
-        chosen = await host.confirmFirstPublish({
+      const visibility = input.mode === 'create' ? input.visibility : undefined;
+      let audience: SkillAudience | undefined;
+      if (visibility === 'shared') {
+        // Who on the team can see it is chosen by the user on the card, as for organization plugins.
+        const chosen = await host.confirmTeamPublish({
           name: input.name,
           displayName: input.display_name ?? null,
-          initialVisibility: input.visibility ?? null,
           ...(input.audience_hint ? { audienceHint: input.audience_hint } : {}),
         });
         if (!isAuthorized()) return changed();
-        if (!chosen.confirmed || !chosen.visibility) {
+        if (!chosen.confirmed || !chosen.audience) {
           return fail('CANCELLED', 'The user did not confirm publishing on the confirmation card. Nothing was uploaded; do not retry unless the user asks again.');
         }
+        audience = chosen.audience;
       }
 
       const result = await host.publisher.publish({
         absolutePath, name: input.name, isFirstPublish: input.mode === 'create',
         displayName: input.display_name, summary: input.summary,
         description: frontmatter.description.trim(), changelog: input.changelog,
-        // Ownership comes from the signed-in identity; the card chose visibility and audience.
-        ...(chosen?.visibility ? {
-          visibility: wireVisibility(chosen.visibility),
+        // Ownership comes from the signed-in identity; the card chose the team audience.
+        ...(visibility ? {
+          visibility: wireVisibility(visibility),
           tags: input.tags,
-          ...(chosen.audience ? { audience: chosen.audience } : {}),
+          ...(audience ? { audience } : {}),
         } : {}),
       }, undefined, { isCurrent: isAuthorized });
       // A committed publication remains successful even if the task closes afterwards.
       if (result.success && result.result) return {
         ok: true, name: result.result.name, version: result.result.version, status: 'uploaded',
-        ...(chosen?.visibility ? {
-          visibility: chosen.visibility,
-          ...(chosen.audience ? { audience: chosen.audience.type === 'all' ? 'all_members' : 'specified' } : {}),
+        ...(visibility ? {
+          visibility,
+          ...(audience ? { audience: audience.type === 'all' ? 'all_members' : 'specified' } : {}),
         } : {}),
         guidance: 'The version was uploaded. Use get_skill_publish_status to check scan/review status; upload success does not mean public approval.',
       };

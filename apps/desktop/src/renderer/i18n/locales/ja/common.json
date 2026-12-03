@@ -22035,8 +22035,6 @@
       "title": "{{name}} を公開",
       "description": "この Skill を見られる人を選んでください。確認後にアップロードを始めます。",
       "org": "組織",
-      "chooseVisibility": "公開するには公開範囲を選択してください",
-      "publicReviewNote": "公開 Skill は Cindy の審査を通過すると公開マーケットに表示されます。",
       "confirm": "公開",
       "cancel": "キャンセル"
     }

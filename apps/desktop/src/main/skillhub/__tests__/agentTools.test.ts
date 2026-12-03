@@ -30,22 +30,20 @@ function fixture() {
   const getScanStatus = vi.fn(async () => ({ success: true as const, status: 'pending' }));
   const publish = vi.fn<SkillhubAgentServices['publisher']['publish']>(async () => ({ success: true, result: { name: 'release-notes', version: '1.0.1' } }));
   // The user accepts the card as preselected unless a test answers otherwise.
-  const confirmFirstPublish = vi.fn<SkillhubAgentServices['confirmFirstPublish']>(async ({ initialVisibility }) => (
-    initialVisibility ? { confirmed: true, visibility: initialVisibility } : { confirmed: false }
-  ));
+  const confirmTeamPublish = vi.fn<SkillhubAgentServices['confirmTeamPublish']>(async () => ({ confirmed: true, audience: { type: 'all' } }));
   const host: SkillhubAgentServices = {
     market: { listMarket, info: getInfo, getScanStatus }, publisher: { publish },
     ownerScope: () => state.owner,
     policy: () => ({ canWrite: true, ownerType: 'personal', allowedVisibilities: ['PUBLIC', 'PRIVATE'], readOnlyReason: null }),
     isManagedPath: vi.fn(() => false),
     errorCode: (error) => (error as { code?: string })?.code ?? 'INTERNAL',
-    confirmFirstPublish,
+    confirmTeamPublish,
   };
   const authorizePath = vi.fn(async () => ({ allowed: true as const, isCurrent: () => state.current }));
   const execute = createSkillhubAgentTools({ getServices: () => host, isCurrentSession: () => state.current, authorizePath });
   const context = { agentKind: 'codex', workingDir, sessionId: 'task', sessionInstanceId: 'instance' };
   const request: SkillhubAgentRequest = { action: 'publish', input: { path: skillPath, name: 'release-notes', mode: 'create', visibility: 'private' } };
-  return { state, host, execute, context, request, info, listMarket, getInfo, getScanStatus, publish, authorizePath, confirmFirstPublish };
+  return { state, host, execute, context, request, info, listMarket, getInfo, getScanStatus, publish, authorizePath, confirmTeamPublish };
 }
 
 describe('SkillHub agent host adapter', () => {
@@ -120,17 +118,19 @@ describe('SkillHub agent host adapter', () => {
       ok: true, skills: [{ name: 'release-notes', is_creator: false, can_manage: true }],
     });
   });
-  // Basis: the Agent's visibility used to be uploaded as is, and its department slugs were dropped by
-  // the server, so a team Skill always went to the whole organization. The user now decides on the card.
-  it('publishes with the visibility and departments the user confirmed, not the Agent’s preselection', async () => {
+  // Basis: like organization plugins, a team publication waits for the user to choose who can see
+  // it on a card (the Agent's department slugs used to be dropped by the server, so team Skills went
+  // to the whole organization); public and private follow the task's permission mode without a card.
+  it('publishes a team Skill with the audience the user confirmed on the card', async () => {
     const f = fixture();
     f.host.policy = () => ({ canWrite: true, ownerType: 'organization', allowedVisibilities: ['PUBLIC', 'DEPARTMENT_SCOPED'], readOnlyReason: null });
-    f.confirmFirstPublish.mockResolvedValueOnce({ confirmed: true, visibility: 'shared', audience: { type: 'matchAny', departmentIds: ['d-rd'], membershipIds: ['m-1'] } });
+    f.confirmTeamPublish.mockResolvedValueOnce({ confirmed: true, audience: { type: 'matchAny', departmentIds: ['d-rd'], membershipIds: ['m-1'] } });
     expect(await f.execute({ action: 'publish', input: {
-      path: skillPath, name: 'release-notes', mode: 'create', visibility: 'public', display_name: 'Release notes',
+      path: skillPath, name: 'release-notes', mode: 'create', visibility: 'shared', display_name: 'Release notes',
+      audience_hint: { departments: ['研发部'], members: ['张三'] },
     } }, f.context)).toMatchObject({ ok: true, visibility: 'shared', audience: 'specified' });
-    expect(f.confirmFirstPublish).toHaveBeenCalledExactlyOnceWith({
-      name: 'release-notes', displayName: 'Release notes', initialVisibility: 'public',
+    expect(f.confirmTeamPublish).toHaveBeenCalledExactlyOnceWith({
+      name: 'release-notes', displayName: 'Release notes', audienceHint: { departments: ['研发部'], members: ['张三'] },
     });
     const params = f.publish.mock.calls[0]![0];
     expect(params).toMatchObject({ visibility: 'DEPARTMENT_SCOPED', audience: { type: 'matchAny', departmentIds: ['d-rd'], membershipIds: ['m-1'] } });
@@ -138,29 +138,32 @@ describe('SkillHub agent host adapter', () => {
     expect(params).not.toHaveProperty('teamSlug');
     expect(params).not.toHaveProperty('deptTeamSlug');
   });
-  it('passes the names the user said to the card and uploads nothing when the user cancels', async () => {
+  it('uploads nothing when the user cancels the team card', async () => {
     const f = fixture();
     f.host.policy = () => ({ canWrite: true, ownerType: 'organization', allowedVisibilities: ['PUBLIC', 'DEPARTMENT_SCOPED'], readOnlyReason: null });
-    f.confirmFirstPublish.mockResolvedValueOnce({ confirmed: false });
+    f.confirmTeamPublish.mockResolvedValueOnce({ confirmed: false });
     expect(await f.execute({ action: 'publish', input: {
-      path: skillPath, name: 'release-notes', mode: 'create', audience_hint: { departments: ['研发部'], members: ['张三'] },
+      path: skillPath, name: 'release-notes', mode: 'create', visibility: 'shared',
     } }, f.context)).toMatchObject({ ok: false, errorCode: 'CANCELLED' });
-    expect(f.confirmFirstPublish).toHaveBeenCalledWith(expect.objectContaining({
-      initialVisibility: null, audienceHint: { departments: ['研发部'], members: ['张三'] },
-    }));
     expect(f.publish).not.toHaveBeenCalled();
   });
   it('does not upload when the account changes while the card is open', async () => {
     const f = fixture();
-    f.confirmFirstPublish.mockImplementationOnce(async () => { f.state.owner = 'owner-2'; return { confirmed: true, visibility: 'private' }; });
-    expect(await f.execute(f.request, f.context)).toMatchObject({ ok: false, errorCode: 'CANCELLED' });
+    f.host.policy = () => ({ canWrite: true, ownerType: 'organization', allowedVisibilities: ['PUBLIC', 'DEPARTMENT_SCOPED'], readOnlyReason: null });
+    f.confirmTeamPublish.mockImplementationOnce(async () => { f.state.owner = 'owner-2'; return { confirmed: true, audience: { type: 'all' } }; });
+    expect(await f.execute({ action: 'publish', input: {
+      path: skillPath, name: 'release-notes', mode: 'create', visibility: 'shared',
+    } }, f.context)).toMatchObject({ ok: false, errorCode: 'CANCELLED' });
     expect(f.publish).not.toHaveBeenCalled();
   });
-  it('asks for no confirmation when publishing a new version', async () => {
+  it('requires the user’s target and asks for no card for public, private or new versions', async () => {
     const f = fixture();
+    expect(await f.execute({ action: 'publish', input: { path: skillPath, name: 'release-notes', mode: 'create' } }, f.context))
+      .toMatchObject({ ok: false, errorCode: 'INVALID_ARGS' });
+    expect(await f.execute(f.request, f.context)).toMatchObject({ ok: true });
     f.getInfo.mockResolvedValue({ success: true, info: f.info });
     await f.execute({ action: 'publish', input: { path: skillPath, name: 'release-notes', mode: 'update' } }, f.context);
-    expect(f.confirmFirstPublish).not.toHaveBeenCalled();
+    expect(f.confirmTeamPublish).not.toHaveBeenCalled();
   });
   it('does not create over an existing publication or update a missing one', async () => {
     const f = fixture();

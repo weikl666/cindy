@@ -22124,8 +22124,6 @@
       "title": "Terbitkan {{name}}",
       "description": "Pilih siapa yang dapat melihat Skill ini. Pengunggahan dimulai setelah Anda mengonfirmasi.",
       "org": "Organisasi",
-      "chooseVisibility": "Pilih visibilitas untuk menerbitkan",
-      "publicReviewNote": "Skill publik muncul di pasar publik setelah ditinjau Cindy.",
       "confirm": "Terbitkan",
       "cancel": "Batal"
     }

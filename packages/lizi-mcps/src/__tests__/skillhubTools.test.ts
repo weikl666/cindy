@@ -64,6 +64,7 @@ describe('SkillHub helper tools', () => {
   });
 
   it.each([
+    { ...publication, visibility: undefined },
     { ...publication, name: '../other' },
     { ...publication, mode: 'update' },
     { ...publication, mode: 'update', visibility: undefined, tags: ['tag'] },
@@ -91,12 +92,9 @@ describe('SkillHub helper tools', () => {
     expect((await registry.call('publish_skill', input)).isError).toBeUndefined();
     expect(execute).toHaveBeenCalledWith({ action: 'publish', input }, context);
   });
-  // The confirmation card asks for visibility, so a first publication no longer needs the Agent to
-  // choose; names as the user said them (not slugs) reach the host to preselect.
-  it('forwards a first publication without visibility and audience names to the confirmation card', async () => {
+  // Names as the user said them (not slugs) reach the host to preselect the team confirmation card.
+  it('forwards audience names for a team publication', async () => {
     const { registry, execute, context } = fixture();
-    const unchosen = { ...publication, visibility: undefined };
-    expect((await registry.call('publish_skill', unchosen)).isError).toBeUndefined();
     const named = { ...publication, visibility: 'shared', audience_hint: { departments: ['研发部'], members: ['张三'], emails: ['a@example.com'] } };
     expect((await registry.call('publish_skill', named)).isError).toBeUndefined();
     expect(execute).toHaveBeenLastCalledWith({ action: 'publish', input: named }, context);

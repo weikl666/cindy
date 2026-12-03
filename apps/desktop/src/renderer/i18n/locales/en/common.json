@@ -22127,8 +22127,6 @@
       "title": "Publish {{name}}",
       "description": "Choose who can see this Skill. Uploading starts after you confirm.",
       "org": "Organization",
-      "chooseVisibility": "Choose a visibility to publish",
-      "publicReviewNote": "Public Skills appear in the public marketplace after Cindy review.",
       "confirm": "Publish",
       "cancel": "Cancel"
     }

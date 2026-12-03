@@ -38,7 +38,7 @@ import type { PublishParams, PublishProgressEvent } from './publishService';
 import { SkillPublishService } from './publishService';
 import { configureSkillhubAgentServices } from './agentTools';
 import { parseSkillAudience, type SkillAudience } from '../../shared/skillhubAudience';
-import { SKILLHUB_PUBLISH_CONFIRM_CHANNEL, type SkillPublishVisibilityChoice } from '../../shared/skillhubPublishConfirm';
+import { SKILLHUB_PUBLISH_CONFIRM_CHANNEL } from '../../shared/skillhubPublishConfirm';
 import { SkillPublishConfirmBridge } from './publishConfirm';
 import { normalizeAudienceHint, resolveAudienceHint } from '../plugin-publisher/audienceContext';
 import { createPluginAuthorApi } from '../plugin-author/host';
@@ -412,14 +412,10 @@ export function registerSkillhubIpc(options: RegisterSkillhubIpcOptions): void {
     isManagedPath: (absolutePath) => isBuiltInSkillPath(absolutePath)
       || isPluginManagedSkillPath(absolutePath, options.getManagedSkillRoots()),
     errorCode: (error) => error instanceof ServerApiError ? error.code : 'INTERNAL',
-    confirmFirstPublish: async ({ name, displayName, initialVisibility, audienceHint }) => {
-      const policy = currentSkillhubIdentityPolicy();
-      const allowed = policy.allowedVisibilities.map((value): SkillPublishVisibilityChoice =>
-        value === 'DEPARTMENT_SCOPED' ? 'shared' : value === 'PUBLIC' ? 'public' : 'private');
-      const organization = policy.ownerType === 'organization';
+    confirmTeamPublish: async ({ name, displayName, audienceHint }) => {
       // Names the user gave are matched the way organization plugin publishing matches them; without
       // them the card reads nothing extra.
-      const hint = organization && initialVisibility !== 'public' ? normalizeAudienceHint(audienceHint) : null;
+      const hint = normalizeAudienceHint(audienceHint);
       const matched = hint
         ? await resolveAudienceHint(createPluginAuthorApi(), hint, AbortSignal.timeout(10_000))
         : { departmentIds: [], members: [], emails: [], unresolved: [] };
@@ -436,10 +432,7 @@ export function registerSkillhubIpc(options: RegisterSkillhubIpcOptions): void {
       const user = getAuthState().user;
       return publishConfirmBridge.request({
         ownerStamp: getActiveDataOwnerPushStamp(),
-        facts: { name, displayName, orgName: organization ? user?.orgName ?? null : null },
-        allowed,
-        // The target the user gave in the conversation; null only when the Agent did not ask.
-        initialVisibility: initialVisibility && allowed.includes(initialVisibility) ? initialVisibility : null,
+        facts: { name, displayName, orgName: user?.orgName ?? null },
         initialAudience,
         members: matched.members,
         unresolved: matched.unresolved,
@@ -468,7 +461,6 @@ export function registerSkillhubIpc(options: RegisterSkillhubIpcOptions): void {
     return {
       handled: publishConfirmBridge.resolve(payload.requestId, {
         confirmed: payload.confirmed,
-        visibility: payload.visibility,
         audience: payload.audience,
       }),
     };

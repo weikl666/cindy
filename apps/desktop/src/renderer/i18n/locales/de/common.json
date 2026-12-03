@@ -22129,8 +22129,6 @@
       "title": "{{name}} veröffentlichen",
       "description": "Wähle, wer diesen Skill sehen kann. Der Upload beginnt nach deiner Bestätigung.",
       "org": "Organisation",
-      "chooseVisibility": "Wähle eine Sichtbarkeit, um zu veröffentlichen",
-      "publicReviewNote": "Öffentliche Skills erscheinen nach der Prüfung durch Cindy im öffentlichen Marktplatz.",
       "confirm": "Veröffentlichen",
       "cancel": "Abbrechen"
     }

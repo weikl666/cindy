@@ -1,12 +1,10 @@
 /**
- * Confirmation card for a Skill's first publication from a conversation, laid out like the
- * organization plugin publish confirmation: the facts, then — for the team — who can see it (all
- * members, or chosen departments, members and emails). Where to publish is asked in the
- * conversation first, as for plugins; only when the Agent did not ask does the card offer the
- * choice, so the Agent never decides it.
+ * Confirmation card for publishing a new Skill to the team from a conversation, laid out like the
+ * organization plugin publish confirmation: the facts, then who can see it (all members, or chosen
+ * departments, members and emails). Where to publish is asked in the conversation first; public
+ * and private publications need no card, like public plugin contributions.
  */
 import * as Dialog from '@radix-ui/react-dialog';
-import { Globe, Lock, Users } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -14,25 +12,14 @@ import { Button } from '@/components/ui/button';
 import { isDataOwnerPushStampCurrent } from '@/contexts/dataOwnerGeneration';
 import { isDataOwnerPushStamp } from '../../../shared/dataOwnerPush';
 import { parseSkillAudience } from '../../../shared/skillhubAudience';
-import {
-  isSkillPublishVisibilityChoice,
-  type SkillPublishConfirmRequest,
-  type SkillPublishVisibilityChoice,
-} from '../../../shared/skillhubPublishConfirm';
+import type { SkillPublishConfirmRequest } from '../../../shared/skillhubPublishConfirm';
 import { ALL_MEMBERS_DRAFT, type AudienceDraft } from '../plugin/audience/audienceDraft';
 import { SkillAudienceField } from './components/SkillAudienceField';
 import { draftOfSkillAudience, skillAudienceOfDraft } from './lib/skillAudienceDraft';
-import { VisibilityCard } from './PublishDialog';
-import type { PublishVisibility } from './lib/publishForm';
 
 const copy = 'skillhub.publishConfirm';
 const dialogCopy = 'skillhub.publishDialog';
 
-const CARD: Record<SkillPublishVisibilityChoice, { wire: PublishVisibility; title: string; desc: string; icon: React.ReactNode }> = {
-  public: { wire: 'PUBLIC', title: 'visibilityPublicTitle', desc: 'visibilityPublicDesc', icon: <Globe size={14} strokeWidth={1.75} /> },
-  shared: { wire: 'DEPARTMENT_SCOPED', title: 'visibilityTeamTitle', desc: 'visibilityTeamDesc', icon: <Users size={14} strokeWidth={1.75} /> },
-  private: { wire: 'PRIVATE', title: 'visibilityPrivateTitle', desc: 'visibilityPrivateDesc', icon: <Lock size={14} strokeWidth={1.75} /> },
-};
 
 function isConfirmRequest(value: unknown): value is SkillPublishConfirmRequest {
   if (!value || typeof value !== 'object') return false;
@@ -43,8 +30,6 @@ function isConfirmRequest(value: unknown): value is SkillPublishConfirmRequest {
     !!facts && typeof facts.name === 'string' &&
     (facts.displayName === null || typeof facts.displayName === 'string') &&
     (facts.orgName === null || typeof facts.orgName === 'string') &&
-    Array.isArray(raw.allowed) && raw.allowed.length > 0 && raw.allowed.every(isSkillPublishVisibilityChoice) &&
-    (raw.initialVisibility === null || isSkillPublishVisibilityChoice(raw.initialVisibility)) &&
     parseSkillAudience(raw.initialAudience) !== null &&
     Array.isArray(raw.members) &&
     Array.isArray(raw.unresolved);
@@ -81,27 +66,23 @@ function SkillPublishConfirmDialog({
   onFinished: (requestId: string) => void;
 }) {
   const { t } = useTranslation();
-  const { facts, allowed, unresolved } = request;
-  const [visibility, setVisibility] = useState<SkillPublishVisibilityChoice | null>(request.initialVisibility);
-  const choosesTarget = request.initialVisibility === null;
+  const { facts, unresolved } = request;
   // Names the user gave that matched nothing keep 「指定部门和成员」 open, so they read next to the picker.
   const [draft, setDraft] = useState<AudienceDraft>(() => {
     const initial = draftOfSkillAudience(request.initialAudience, request.members);
     return unresolved.length > 0 ? { ...ALL_MEMBERS_DRAFT, ...initial, mode: 'matchAny' } : initial;
   });
-  const audience = useMemo(() => (visibility === 'shared' ? skillAudienceOfDraft(draft) : null), [visibility, draft]);
+  const audience = useMemo(() => skillAudienceOfDraft(draft), [draft]);
   const settled = useRef(false);
 
   const answer = useCallback((confirmed: boolean) => {
     if (settled.current) return;
     settled.current = true;
     void window.electronAPI.skillhub
-      .resolvePublishConfirm(request.requestId, confirmed && visibility
-        ? { confirmed: true, visibility, ...(visibility === 'shared' && audience ? { audience } : {}) }
-        : { confirmed: false })
+      .resolvePublishConfirm(request.requestId, confirmed && audience ? { confirmed: true, audience } : { confirmed: false })
       .catch(() => undefined) // Main settles a card nobody answers.
       .finally(() => onFinished(request.requestId));
-  }, [audience, onFinished, request.requestId, visibility]);
+  }, [audience, onFinished, request.requestId]);
 
   // A different account or data owner must never confirm this publication.
   useEffect(() => {
@@ -113,12 +94,11 @@ function SkillPublishConfirmDialog({
     });
   }, [answer, request.ownerStamp]);
 
-  const canConfirm = visibility !== null && (visibility !== 'shared' || audience !== null);
+  const canConfirm = audience !== null;
   const factRows = [
     ...(facts.orgName ? [[t(`${copy}.org`), facts.orgName] as const] : []),
     [t(`${dialogCopy}.skillNameLabel`), facts.name] as const,
     ...(facts.displayName && facts.displayName !== facts.name ? [[t(`${dialogCopy}.displayNameLabel`), facts.displayName] as const] : []),
-    ...(!choosesTarget && visibility ? [[t(`${dialogCopy}.visibilityLabel`), t(`${dialogCopy}.${CARD[visibility].title}`)] as const] : []),
   ];
 
   return (
@@ -142,33 +122,9 @@ function SkillPublishConfirmDialog({
                 </div>
               ))}
             </dl>
-            {choosesTarget ? <fieldset className="min-w-0 space-y-2">
-              <legend className="mb-2 text-13 text-[var(--text-secondary)]">{t(`${dialogCopy}.visibilityLabel`)}</legend>
-              <div className="grid grid-cols-2 gap-2">
-                {allowed.map((choice) => (
-                  <VisibilityCard
-                    key={choice}
-                    value={CARD[choice].wire}
-                    label={t(`${dialogCopy}.${CARD[choice].title}`)}
-                    description={t(`${dialogCopy}.${CARD[choice].desc}`)}
-                    icon={CARD[choice].icon}
-                    selected={visibility === choice}
-                    onSelect={() => setVisibility(choice)}
-                  />
-                ))}
-              </div>
-              {visibility === null ? (
-                <p role="status" className="text-12 leading-[1.667] text-[var(--text-secondary)]">{t(`${copy}.chooseVisibility`)}</p>
-              ) : null}
-            </fieldset> : null}
-            {visibility === 'public' ? (
-              <p className="text-13 leading-[1.54] text-[var(--text-secondary)]">{t(`${copy}.publicReviewNote`)}</p>
-            ) : null}
-            {visibility === 'shared' ? (
-              <section aria-label={t('settings.ghosts.audience.title')}>
-                <SkillAudienceField draft={draft} onChange={setDraft} unresolved={unresolved} />
-              </section>
-            ) : null}
+            <section aria-label={t('settings.ghosts.audience.title')}>
+              <SkillAudienceField draft={draft} onChange={setDraft} unresolved={unresolved} />
+            </section>
           </div>
           <div className="flex shrink-0 justify-end gap-2">
             <Button variant="secondary" palette="confirmation" size="lg" onClick={() => answer(false)}>{t(`${copy}.cancel`)}</Button>

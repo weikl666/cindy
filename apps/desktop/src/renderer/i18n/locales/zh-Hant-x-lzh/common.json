@@ -22035,8 +22035,6 @@
       "title": "發布 {{name}}",
       "description": "擇定誰可見此技，確認而後上傳。",
       "org": "組織",
-      "chooseVisibility": "擇可見之度，方可發布",
-      "publicReviewNote": "公開者須經 Cindy 審核，既過乃見於公開之市。",
       "confirm": "發布",
       "cancel": "罷"
     }
