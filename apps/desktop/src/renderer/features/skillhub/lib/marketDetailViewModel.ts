@@ -123,6 +123,15 @@ export function filterAvailableMarketItems<T extends {
   return items.filter((item) => item.cardState === 'not-installed');
 }
 
+/**
+ * 「我管理的」只列我自己发布的技能。
+ * 服务端 `/users/published` 对企业 owner/admin 会额外返回本企业全部技能，按 `isCreator`
+ * 去掉别人发布的；旧服务端不带这个字段时保持原样，避免列表变空。
+ */
+export function filterCreatedMarketItems<T extends { isCreator?: boolean }>(items: T[]): T[] {
+  return items.filter((item) => item.isCreator !== false);
+}
+
 export function buildMarketSelectionRows<TSkill extends {
   kind: string;
   name: string;
