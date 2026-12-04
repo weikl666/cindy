@@ -21417,7 +21417,7 @@
       "catalogFilter": {
         "public": "公",
         "organization": "组织",
-        "mine": "吾所管"
+        "mine": "吾所发布"
       },
       "catalogMore": "余者",
       "loadMore": "载更多",
@@ -21622,7 +21622,7 @@
       "sortLatest": "新近更新",
       "sortCreated": "新近发布",
       "chipAll": "全",
-      "chipMine": "吾所管",
+      "chipMine": "吾所发布",
       "ownerGroupPersonal": "一己",
       "noManagePermission": "君于此团队为唯读成员，不能改此 Skill。如需变更，请联系团队管理员。",
       "categoryAll": "全",

@@ -21718,7 +21718,7 @@
       "catalogFilter": {
         "public": "Públicas",
         "organization": "Organização",
-        "mine": "Gerenciadas"
+        "mine": "Publicadas por mim"
       },
       "catalogMore": "Mais",
       "loadMore": "Carregar mais",
@@ -21927,7 +21927,7 @@
       "sortLatest": "Última atualização",
       "sortCreated": "Publicação mais recente",
       "chipAll": "Todas",
-      "chipMine": "Gerenciadas",
+      "chipMine": "Publicadas por mim",
       "ownerGroupPersonal": "Pessoal",
       "noManagePermission": "Você é um membro com acesso somente leitura nesta equipe e não pode modificar esta Skill. Entre em contato com um administrador da equipe para fazer alterações.",
       "categoryAll": "Todas",

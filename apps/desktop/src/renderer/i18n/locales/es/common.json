@@ -21718,7 +21718,7 @@
       "catalogFilter": {
         "public": "Público",
         "organization": "Organización",
-        "mine": "Administrados"
+        "mine": "Publicados por mí"
       },
       "catalogMore": "Más",
       "loadMore": "Cargar más",
@@ -21927,7 +21927,7 @@
       "sortLatest": "Última actualización",
       "sortCreated": "Última versión",
       "chipAll": "Todo",
-      "chipMine": "Administrados",
+      "chipMine": "Publicados por mí",
       "ownerGroupPersonal": "Personal",
       "noManagePermission": "Eres miembro de este equipo con acceso de solo lectura, por lo que no puedes modificar esta habilidad. Contacta a un administrador del equipo para hacer cambios.",
       "categoryAll": "Todo",

@@ -21417,7 +21417,7 @@
       "catalogFilter": {
         "public": "공개",
         "organization": "조직",
-        "mine": "관리 대상"
+        "mine": "내가 게시한"
       },
       "catalogMore": "더 보기",
       "loadMore": "더 불러오기",
@@ -21622,7 +21622,7 @@
       "sortLatest": "최근 업데이트",
       "sortCreated": "최신 게시",
       "chipAll": "전체",
-      "chipMine": "관리 대상",
+      "chipMine": "내가 게시한",
       "ownerGroupPersonal": "개인",
       "noManagePermission": "이 팀에서는 읽기 전용 멤버여서 이 Skill을 수정할 수 없습니다. 변경이 필요하면 팀 관리자에게 문의하세요.",
       "categoryAll": "전체",

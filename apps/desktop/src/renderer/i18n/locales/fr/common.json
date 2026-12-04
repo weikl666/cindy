@@ -21718,7 +21718,7 @@
       "catalogFilter": {
         "public": "Public",
         "organization": "Organisation",
-        "mine": "Gérés"
+        "mine": "Publiés par moi"
       },
       "catalogMore": "Plus",
       "loadMore": "Charger plus",
@@ -21927,7 +21927,7 @@
       "sortLatest": "Dernière mise à jour",
       "sortCreated": "Dernière publication",
       "chipAll": "Tous",
-      "chipMine": "Gérés",
+      "chipMine": "Publiés par moi",
       "ownerGroupPersonal": "Personnel",
       "noManagePermission": "Vous êtes membre en lecture seule de cette équipe et ne pouvez donc pas modifier ce skill. Contactez un administrateur de l'équipe pour apporter des modifications.",
       "categoryAll": "Toutes",

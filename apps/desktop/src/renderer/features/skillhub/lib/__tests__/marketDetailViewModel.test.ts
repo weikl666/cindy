@@ -144,7 +144,7 @@ describe('market cloud detail view model', () => {
       { name: 'older-server', isCreator: undefined },
     ];
 
-    // 管理员调用 /users/published 会拿到全企业技能，「我管理的」只保留自己发布的。
+    // 管理员调用 /users/published 会拿到全企业技能，「我发布的」只保留自己发布的。
     // 旧服务端不返回 isCreator 时保持原样，不把列表清空。
     expect(filterCreatedMarketItems(items).map((item) => item.name)).toEqual(['mine', 'older-server']);
   });

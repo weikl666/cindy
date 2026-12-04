@@ -21417,7 +21417,7 @@
       "catalogFilter": {
         "public": "公開",
         "organization": "組織",
-        "mine": "管理対象"
+        "mine": "自分が公開"
       },
       "catalogMore": "もっと見る",
       "loadMore": "さらに読み込む",
@@ -21622,7 +21622,7 @@
       "sortLatest": "最近の更新",
       "sortCreated": "最新公開",
       "chipAll": "すべて",
-      "chipMine": "管理対象",
+      "chipMine": "自分が公開",
       "ownerGroupPersonal": "個人",
       "noManagePermission": "このチームでは閲覧専用メンバーのため、この Skill を変更できません。変更が必要な場合はチーム管理者にご連絡ください。",
       "categoryAll": "すべて",

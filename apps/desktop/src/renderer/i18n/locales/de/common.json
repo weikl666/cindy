@@ -21511,7 +21511,7 @@
       "catalogFilter": {
         "public": "Öffentlich",
         "organization": "Organisation",
-        "mine": "Verwaltet"
+        "mine": "Von mir veröffentlicht"
       },
       "catalogMore": "Mehr",
       "loadMore": "Mehr laden",
@@ -21716,7 +21716,7 @@
       "sortLatest": "Letzte Aktualisierung",
       "sortCreated": "Neueste Version",
       "chipAll": "Alle",
-      "chipMine": "Verwaltet",
+      "chipMine": "Von mir veröffentlicht",
       "ownerGroupPersonal": "Persönlich",
       "noManagePermission": "Du hast in diesem Team nur Leserechte und kannst diesen Skill nicht ändern. Wende dich für Änderungen an einen Team-Admin.",
       "categoryAll": "Alle",

@@ -21417,7 +21417,7 @@
       "catalogFilter": {
         "public": "公開",
         "organization": "組織",
-        "mine": "我的管理"
+        "mine": "我發布的"
       },
       "catalogMore": "更多",
       "loadMore": "載入更多",
@@ -21622,7 +21622,7 @@
       "sortLatest": "最近更新",
       "sortCreated": "最新發布",
       "chipAll": "全部",
-      "chipMine": "我的管理",
+      "chipMine": "我發布的",
       "ownerGroupPersonal": "個人",
       "noManagePermission": "你在該團隊是唯讀成員，無法修改此 Skill。如需變更請聯絡團隊管理員。",
       "categoryAll": "全部",
